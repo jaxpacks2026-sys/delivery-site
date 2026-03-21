@@ -1,0 +1,1 @@
+document.getElementById("menu-items").innerHTML = "Menu coming soon...";
