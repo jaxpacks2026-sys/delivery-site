@@ -1,161 +1,139 @@
-const MENU_SECTIONS = document.getElementById("menu-sections");
-const MENU_STATUS = document.getElementById("menu-status");
-const DELIVERY_CARD = document.getElementById("delivery-card");
-const CONTACT_CARD = document.getElementById("contact-card");
+const API_URL = 'https://script.google.com/macros/s/AKfycbxUDkDPyLClmLBbyqBUBsaOqFX7B5CJqu9bWR2mKIW6b1r_e_qyLJ7pJApvn8-KisUk/exec';
 
-/*
-  Replace this with your deployed Google Apps Script URL.
-*/
-const SHEET_API_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
+// --- Page Views ---
+const homeView = document.getElementById('home-view');
+const collectionView = document.getElementById('collection-view');
+const infoView = document.getElementById('info-view');
+const allViews = [homeView, collectionView, infoView];
 
-const demoData = {
-  site: {
-    delivery_info:
-      "Serving Rochester, NY.\n\n3 reliable delivery routes everyday: 3 PM, 6 PM, and 9 PM.\nOrdering cutoff is 30 minutes prior to route start.",
-    contact_info:
-      "Start Your Order →\n\nText your order, a photo of your ID, your address, and your preferred route."
-  },
-  products: [
-    {
-      category: "Flower",
-      name: "Sample Flower",
-      description: "Clean example item so the site does not look empty while you set up the sheet.",
-      price: "$25 - 3.5g\n$40 - 7g\n$70 - 14g\n$130 - 28g",
-      meta: "Indoor • Example",
-      image: ""
-    },
-    {
-      category: "Carts",
-      name: "Sample Cart",
-      description: "Example cart listing. Replace later through Google Sheets only.",
-      price: "$25 each\n2 for $45",
-      meta: "1g • Example",
-      image: ""
-    },
-    {
-      category: "Edibles",
-      name: "Sample Edible",
-      description: "Example edible listing to show how categories group automatically.",
-      price: "$15 each\n2 for $25",
-      meta: "Fast-acting • Example",
-      image: ""
-    },
-    {
-      category: "Disposables",
-      name: "Sample Disposable",
-      description: "Example disposable with multi-line pricing supported.",
-      price: "$30 each\n2 for $55",
-      meta: "Rechargeable • Example",
-      image: ""
-    }
-  ]
-};
+// --- Buttons ---
+const viewCollectionBtn = document.getElementById('view-collection-btn');
+const viewInfoBtn = document.getElementById('view-info-btn');
+const backBtns = document.querySelectorAll('.back-btn');
 
-function groupProductsByCategory(products) {
-  const grouped = {};
+// --- Content Containers ---
+const productsContainer = document.getElementById('products-container');
+const sloganContainer = document.getElementById('site-slogan');
+const infoContentContainer = document.getElementById('info-content');
 
-  products.forEach((item) => {
-    const category = (item.category || "Other").toString().trim();
 
-    if (!grouped[category]) {
-      grouped[category] = [];
-    }
+// --- Main Function ---
+document.addEventListener('DOMContentLoaded', () => {
+    fetchData();
+    setupEventListeners();
+});
 
-    grouped[category].push(item);
-  });
-
-  return grouped;
+function switchView(viewToShow) {
+    allViews.forEach(view => view.classList.add('hidden'));
+    viewToShow.classList.remove('hidden');
+    window.scrollTo(0, 0); // Scroll to top on view change
 }
 
-function renderSiteInfo(site) {
-  DELIVERY_CARD.innerHTML = `
-    <h3>Extra Delivery Notes</h3>
-    <p>${site.delivery_info || "No delivery info added yet."}</p>
-  `;
+function setupEventListeners() {
+    viewCollectionBtn.addEventListener('click', () => switchView(collectionView));
+    viewInfoBtn.addEventListener('click', () => switchView(infoView));
+    backBtns.forEach(btn => btn.addEventListener('click', () => switchView(homeView)));
+}
 
-  CONTACT_CARD.innerHTML = `
-    <h3>Start Your Order</h3>
-    <p>${site.contact_info || "No contact info added yet."}</p>
-  `;
+function fetchData() {
+    const urlWithCacheBuster = API_URL + '?t=' + new Date().getTime();
+    
+    fetch(urlWithCacheBuster)
+        .then(response => response.ok ? response.json() : Promise.reject('Network response was not ok'))
+        .then(data => {
+            renderProducts(data.products);
+            renderSiteInfo(data.site);
+        })
+        .catch(error => {
+            console.error('Error fetching data:', error);
+            productsContainer.innerHTML = '<p style="text-align: center; color: red;">Could not load website data. Please try again later.</p>';
+        });
 }
 
 function renderProducts(products) {
-  MENU_SECTIONS.innerHTML = "";
-  MENU_STATUS.classList.remove("hidden");
-
-  if (!products || !products.length) {
-    MENU_STATUS.textContent = "No products added yet.";
-    return;
-  }
-
-  MENU_STATUS.classList.add("hidden");
-
-  const grouped = groupProductsByCategory(products);
-
-  Object.keys(grouped).forEach((category) => {
-    const block = document.createElement("div");
-    block.className = "category-block";
-
-    const title = document.createElement("h3");
-    title.className = "category-title";
-    title.textContent = category;
-    block.appendChild(title);
-
-    const grid = document.createElement("div");
-    grid.className = "products-grid";
-
-    grouped[category].forEach((item) => {
-      const card = document.createElement("div");
-      card.className = "product-card";
-
-      const imageHtml = item.image
-        ? `
-          <div class="product-image-wrap">
-            <img class="product-image" src="${item.image}" alt="${item.name || ""}">
-          </div>
-        `
-        : "";
-
-      card.innerHTML = `
-        ${imageHtml}
-        <div class="product-content">
-          <div class="product-top">
-            <h4 class="product-name">${item.name || ""}</h4>
-            <div class="product-price">${item.price || ""}</div>
-          </div>
-          <p class="product-desc">${item.description || ""}</p>
-          ${item.meta ? `<div class="product-meta">${item.meta}</div>` : ""}
-        </div>
-      `;
-
-      grid.appendChild(card);
+    if (!products || products.length === 0) {
+        productsContainer.innerHTML = '<p>No products found.</p>';
+        return;
+    }
+    productsContainer.innerHTML = ''; // Clear loader
+    products.forEach(product => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        const cleanPrice = String(product.price).replace(/\$/g, '');
+        card.innerHTML = `
+            <div class="product-image-wrapper"><img src="${product.image}" alt="${product.name}" loading="lazy"></div>
+            <div class="product-card-content">
+                <h3>${product.name}</h3>
+                <p class="price">$${cleanPrice}</p>
+                <p class="description">${product.description}</p>
+                <span class="meta">${product.meta}</span>
+            </div>
+        `;
+        productsContainer.appendChild(card);
     });
-
-    block.appendChild(grid);
-    MENU_SECTIONS.appendChild(block);
-  });
 }
 
-async function loadMenu() {
-  if (!SHEET_API_URL || SHEET_API_URL === "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE") {
-    renderSiteInfo(demoData.site);
-    renderProducts(demoData.products);
-    MENU_STATUS.textContent = "Demo menu loaded. Connect your Google Sheet to go live.";
-    return;
-  }
+function renderSiteInfo(siteInfo) {
+    // --- All key info is now hard-coded for performance and professional presentation ---
+    const phoneNumber = '(585) 269-2300';
+    
+    const phoneIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>`;
+    const mapIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg>`;
 
-  try {
-    const response = await fetch(SHEET_API_URL);
-    const data = await response.json();
+    let slogan = '';
+    let deliveryNotes = ''; 
 
-    renderSiteInfo(data.site || {});
-    renderProducts(data.products || []);
-  } catch (error) {
-    console.error(error);
-    renderSiteInfo(demoData.site);
-    renderProducts(demoData.products);
-    MENU_STATUS.textContent = "Could not load Google Sheet. Showing demo menu for now.";
-  }
+    if (siteInfo && siteInfo.length > 0) {
+        const info = siteInfo[0];
+        slogan = info.slogan || '';
+        deliveryNotes = info.delivery_info || '';
+    }
+
+    if (sloganContainer) {
+        sloganContainer.textContent = slogan;
+    }
+
+    infoContentContainer.innerHTML = `
+        <div class="info-block">
+            <div class="info-icon">${phoneIconSVG}</div>
+            <div class="info-text">
+                <h4>How to Order</h4>
+                <p>To place an order or for any inquiries, please send a text message directly to:</p>
+                <p class="phone-number">${phoneNumber}</p>
+            </div>
+        </div>
+
+        <div class="info-block">
+            <div class="info-icon">${mapIconSVG}</div>
+            <div class="info-text">
+                <h4>Travel Gratuity</h4>
+                <p>Fees are based on the travel time from our central dispatch location.</p>
+            </div>
+        </div>
+
+        <div class="delivery-grid">
+            <div class="zone-card">
+                <h5>Local Zone</h5>
+                <p class="zone-time">Within 15 Minutes</p>
+                <p class="zone-price">FREE</p>
+            </div>
+            <div class="zone-card">
+                <h5>Standard Zone</h5>
+                <p class="zone-time">15 – 20 Minutes</p>
+                <p class="zone-price">$5</p>
+            </div>
+            <div class="zone-card">
+                <h5>Extended Zone</h5>
+                <p class="zone-time">20 – 30 Minutes</p>
+                <p class="zone-price">$10</p>
+            </div>
+            <div class="zone-card special">
+                <h5>Regional Zone</h5>
+                <p class="zone-time">30+ Minutes</p>
+                <p class="zone-price">Text Us</p>
+            </div>
+        </div>
+        
+        <p class="info-footer"><em>${deliveryNotes}</em></p>
+    `;
 }
-
-loadMenu();
