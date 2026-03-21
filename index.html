@@ -1,15 +1,146 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Delivery Service</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jax Packs</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <header class="topbar">
+    <div class="brand">Jax Packs</div>
+    <nav class="nav">
+      <a href="#menu">Menu</a>
+      <a href="#delivery">Delivery Info</a>
+      <a href="#contact">Order Info</a>
+    </nav>
+  </header>
 
-  <h1>Welcome to Our Delivery Service</h1>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">Rochester, NY • 3 daily delivery routes • Clean live menu</p>
+        <h1>Jax Packs</h1>
+        <p class="hero-text">
+          Clean, fast menu browsing with a simple ordering flow built for mobile and desktop.
+        </p>
 
-  <h2>Menu</h2>
-  <div id="menu-items"></div>
+        <div class="hero-buttons">
+          <a href="#menu" class="btn btn-solid">Browse Menu</a>
+          <a href="#contact" class="btn btn-outline">Start Your Order</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="section">
+      <div class="section-head">
+        <h2>Menu</h2>
+        <p>Live product categories and listings update from Google Sheets.</p>
+      </div>
+
+      <div id="menu-status" class="status-card">Loading menu...</div>
+      <div id="menu-sections"></div>
+    </section>
+
+    <section id="delivery" class="section">
+      <div class="section-head">
+        <h2>Delivery Info</h2>
+        <p>Serving Rochester, NY with reliable daily routes.</p>
+      </div>
+
+      <div class="delivery-layout">
+        <div class="info-card">
+          <h3>Delivery Schedule</h3>
+          <div class="schedule-grid">
+            <div class="schedule-item">
+              <span class="schedule-label">Route 1</span>
+              <span class="schedule-time">3:00 PM</span>
+            </div>
+            <div class="schedule-item">
+              <span class="schedule-label">Route 2</span>
+              <span class="schedule-time">6:00 PM</span>
+            </div>
+            <div class="schedule-item">
+              <span class="schedule-label">Route 3</span>
+              <span class="schedule-time">9:00 PM</span>
+            </div>
+          </div>
+          <p class="info-note">Ordering Cutoff: 30 minutes prior to route start.</p>
+        </div>
+
+        <div class="info-card">
+          <h3>Travel Gratuity</h3>
+          <div class="fee-list">
+            <div class="fee-row">
+              <div>
+                <strong>Local Zone</strong>
+                <div class="fee-sub">Within 15 Minutes</div>
+              </div>
+              <div class="fee-price">FREE</div>
+            </div>
+
+            <div class="fee-row">
+              <div>
+                <strong>Standard Zone</strong>
+                <div class="fee-sub">15 – 20 Minutes</div>
+              </div>
+              <div class="fee-price">$5</div>
+            </div>
+
+            <div class="fee-row">
+              <div>
+                <strong>Extended Zone</strong>
+                <div class="fee-sub">20 – 30 Minutes</div>
+              </div>
+              <div class="fee-price">$10</div>
+            </div>
+
+            <div class="fee-row">
+              <div>
+                <strong>Regional Zone</strong>
+                <div class="fee-sub">30+ Minutes</div>
+              </div>
+              <div class="fee-price">Text Us</div>
+            </div>
+          </div>
+          <p class="info-note">Fees calculated from central dispatch location.</p>
+        </div>
+      </div>
+
+      <div id="delivery-card" class="info-card extra-info-card">
+        <h3>Extra Delivery Notes</h3>
+        <p>Update this text later from your Google Sheet.</p>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="section-head">
+        <h2>How It Works</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <p>Text your order, a photo of your ID, your address, and preferred route.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <p>Receive a confirmation and delivery route assignment.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <p>Verified courier hand-off at your location.</p>
+        </div>
+      </div>
+
+      <div id="contact-card" class="info-card">
+        <h3>Start Your Order</h3>
+        <p>Update this text later from your Google Sheet.</p>
+      </div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>

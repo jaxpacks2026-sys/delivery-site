@@ -4,18 +4,16 @@ const DELIVERY_CARD = document.getElementById("delivery-card");
 const CONTACT_CARD = document.getElementById("contact-card");
 
 /*
-  IMPORTANT:
-  Later, replace this with your Google Apps Script URL.
-  For now, the site will use demo data so it looks real immediately.
+  Replace this with your deployed Google Apps Script URL.
 */
-const SHEET_API_URL = "AKfycbwEKlRcpyAQTm-LN3itlK00KHHBrDxM9I7kJ-BTerlurQLNatu7ezYyz_NAnsNLGxAxXw";
+const SHEET_API_URL = "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE";
 
 const demoData = {
   site: {
     delivery_info:
-      "Daily delivery hours and service area can be updated from Google Sheets later.\n\nAdd fees, minimums, and timing here.",
+      "Serving Rochester, NY.\n\n3 reliable delivery routes everyday: 3 PM, 6 PM, and 9 PM.\nOrdering cutoff is 30 minutes prior to route start.",
     contact_info:
-      "Put your order method here later.\n\nExample:\nText: (555) 555-5555\nTelegram: @yourhandle\nHours: 12 PM - 10 PM"
+      "Start Your Order →\n\nText your order, a photo of your ID, your address, and your preferred route."
   },
   products: [
     {
@@ -23,28 +21,32 @@ const demoData = {
       name: "Sample Flower",
       description: "Clean example item so the site does not look empty while you set up the sheet.",
       price: "$25 - 3.5g\n$40 - 7g\n$70 - 14g\n$130 - 28g",
-      meta: "Indoor • Example"
+      meta: "Indoor • Example",
+      image: ""
     },
     {
       category: "Carts",
       name: "Sample Cart",
       description: "Example cart listing. Replace later through Google Sheets only.",
       price: "$25 each\n2 for $45",
-      meta: "1g • Example"
+      meta: "1g • Example",
+      image: ""
     },
     {
       category: "Edibles",
       name: "Sample Edible",
       description: "Example edible listing to show how categories group automatically.",
       price: "$15 each\n2 for $25",
-      meta: "Fast-acting • Example"
+      meta: "Fast-acting • Example",
+      image: ""
     },
     {
       category: "Disposables",
       name: "Sample Disposable",
       description: "Example disposable with multi-line pricing supported.",
       price: "$30 each\n2 for $55",
-      meta: "Rechargeable • Example"
+      meta: "Rechargeable • Example",
+      image: ""
     }
   ]
 };
@@ -53,7 +55,7 @@ function groupProductsByCategory(products) {
   const grouped = {};
 
   products.forEach((item) => {
-    const category = (item.category || "Other").trim();
+    const category = (item.category || "Other").toString().trim();
 
     if (!grouped[category]) {
       grouped[category] = [];
@@ -67,18 +69,19 @@ function groupProductsByCategory(products) {
 
 function renderSiteInfo(site) {
   DELIVERY_CARD.innerHTML = `
-    <h3>Delivery Details</h3>
+    <h3>Extra Delivery Notes</h3>
     <p>${site.delivery_info || "No delivery info added yet."}</p>
   `;
 
   CONTACT_CARD.innerHTML = `
-    <h3>How To Order</h3>
+    <h3>Start Your Order</h3>
     <p>${site.contact_info || "No contact info added yet."}</p>
   `;
 }
 
 function renderProducts(products) {
   MENU_SECTIONS.innerHTML = "";
+  MENU_STATUS.classList.remove("hidden");
 
   if (!products || !products.length) {
     MENU_STATUS.textContent = "No products added yet.";
@@ -105,13 +108,24 @@ function renderProducts(products) {
       const card = document.createElement("div");
       card.className = "product-card";
 
+      const imageHtml = item.image
+        ? `
+          <div class="product-image-wrap">
+            <img class="product-image" src="${item.image}" alt="${item.name || ""}">
+          </div>
+        `
+        : "";
+
       card.innerHTML = `
-        <div class="product-top">
-          <h4 class="product-name">${item.name || ""}</h4>
-          <div class="product-price">${item.price || ""}</div>
+        ${imageHtml}
+        <div class="product-content">
+          <div class="product-top">
+            <h4 class="product-name">${item.name || ""}</h4>
+            <div class="product-price">${item.price || ""}</div>
+          </div>
+          <p class="product-desc">${item.description || ""}</p>
+          ${item.meta ? `<div class="product-meta">${item.meta}</div>` : ""}
         </div>
-        <p class="product-desc">${item.description || ""}</p>
-        ${item.meta ? `<div class="product-meta">${item.meta}</div>` : ""}
       `;
 
       grid.appendChild(card);
@@ -123,10 +137,10 @@ function renderProducts(products) {
 }
 
 async function loadMenu() {
-  if (!SHEET_API_URL) {
+  if (!SHEET_API_URL || SHEET_API_URL === "PASTE_YOUR_GOOGLE_SCRIPT_URL_HERE") {
     renderSiteInfo(demoData.site);
     renderProducts(demoData.products);
-    MENU_STATUS.textContent = "Demo menu loaded. Google Sheets will be connected next.";
+    MENU_STATUS.textContent = "Demo menu loaded. Connect your Google Sheet to go live.";
     return;
   }
 
